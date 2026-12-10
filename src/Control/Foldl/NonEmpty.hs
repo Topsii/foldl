@@ -129,7 +129,7 @@ toFold_ (Fold1 (f :: a -> Fold a b)) = (begin', step', done')
     done' (Fold _step x done) = done x
 
     step' :: Fold a b -> a -> Fold a b
-    step' (Fold step x done) a = Fold step (step x a) done
+    step' (Fold step x done) a = (Fold step $! step x a) done
 
     begin' :: a -> Fold a b
     begin' = f
@@ -313,7 +313,7 @@ toFold (Fold1 k0) = Fold step begin done
 
     step (Left' k) a = Right' (k a)
     step (Right' (Fold step' x done')) a =
-        Right' (Fold step' (step' x a) done')
+        Right' ((Fold step' $! step' x a) done')
 
     done (Right' (Fold _ x done')) = Just (done' x)
     done (Left' _) = Nothing
