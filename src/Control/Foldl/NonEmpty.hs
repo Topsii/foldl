@@ -126,10 +126,10 @@ toFold_ :: Fold1 a b -> (a -> Fold a b, Fold a b -> a -> Fold a b, Fold a b -> b
 toFold_ (Fold1 (f :: a -> Fold a b)) = (begin', step', done')
   where
     done' :: Fold a b -> b
-    done' (Fold _step begin done) = done begin
+    done' (Fold _step x done) = done x
 
     step' :: Fold a b -> a -> Fold a b
-    step' (Fold step begin done) a = Fold step (step begin a) done
+    step' (Fold step x done) a = Fold step (step x a) done
 
     begin' :: a -> Fold a b
     begin' = f
@@ -312,10 +312,10 @@ toFold (Fold1 k0) = Fold step begin done
     begin = Left' k0
 
     step (Left' k) a = Right' (k a)
-    step (Right' (Fold step' begin' done')) a =
-        Right' (Fold step' (step' begin' a) done')
+    step (Right' (Fold step' x done')) a =
+        Right' (Fold step' (step' x a) done')
 
-    done (Right' (Fold _ begin' done')) = Just (done' begin')
+    done (Right' (Fold _ x done')) = Just (done' x)
     done (Left' _) = Nothing
 {-# INLINABLE toFold #-}
 
